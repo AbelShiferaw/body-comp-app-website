@@ -11,8 +11,8 @@ import { screens } from "@/lib/screens";
 import {
   frameAt,
   rgbCss,
-  SAMPLE_LATEST,
-  SAMPLE_START,
+  CHANGE_TO,
+  CHANGE_FROM,
   STOPS,
   totals,
   visibility,
@@ -27,8 +27,8 @@ const MOVE_MS = 750;
 const CHANGE_MS = 1600;
 /** Right edge (px) of the caption on desktop: left-10 + 26rem + a gap. */
 const CAPTION_RIGHT = 40 + 416 + 16;
-const START_FAT = totals(SAMPLE_START).fatPct;
-const LATEST_FAT = totals(SAMPLE_LATEST).fatPct;
+const START_FAT = totals(CHANGE_FROM).fatPct;
+const LATEST_FAT = totals(CHANGE_TO).fatPct;
 const CHANGE_START = STOPS.findIndex((s) => s.id === "change-start");
 const LAST = STOPS.length - 1;
 
@@ -357,8 +357,8 @@ export function Tour() {
           style={{ opacity: 0, visibility: "hidden" }}
         >
           <div className="flex items-center justify-between text-xs font-semibold text-ink-2">
-            <span>{SAMPLE_START.date}</span>
-            <span>→ {SAMPLE_LATEST.date}</span>
+            <span>{CHANGE_FROM.date}</span>
+            <span>→ {CHANGE_TO.date}</span>
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-high">
             <div ref={timelineFill} className="h-full rounded-full bg-lean" style={{ width: 0 }} />
@@ -394,6 +394,7 @@ export function Tour() {
         {STOPS.map((stop) => (
           <section
             key={stop.id}
+            id={stop.id}
             aria-label={stop.title}
             className="h-[100svh] snap-start snap-always"
           />

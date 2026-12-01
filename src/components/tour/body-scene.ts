@@ -5,7 +5,14 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 import type { AnchorName, Frame, Mood } from "@/lib/tour";
-import { SLOT_COUNT } from "@/lib/tour";
+import {
+  CHANGE_FROM_SHAPE,
+  CHANGE_TO_SHAPE,
+  SAMPLE_LATEST,
+  shapeFor,
+  SLOT_COUNT,
+  type Shape,
+} from "@/lib/tour";
 
 type Look = {
   background: number;
@@ -72,7 +79,8 @@ export class BodyScene {
   private height = 1;
   private look: Look = LOOKS.light;
   private mood: Mood = "light";
-  private morphIndex: Record<string, number> = {};
+  /** The mesh vertex nearest each anchor, so pins follow the body's shape. */
+  private anchorVertex: Partial<Record<AnchorName, number>> = {};
   private tmp = new THREE.Vector3();
 
   /** Points on the body surface that cards pin to, in body coordinates. */
@@ -182,7 +190,6 @@ export class BodyScene {
         index.setX(i + 2, b);
       }
     }
-    geo.computeVertexNormals();
     const n = geo.getAttribute("position").count;
 
     const a = geo.getAttribute("_regions_a");
@@ -206,20 +213,119 @@ export class BodyScene {
     // Unused (colors come from the shader) but keeps three's USE_COLOR path.
     geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
 
-    this.morphIndex = mesh.morphTargetDictionary ?? {};
+    this.bakeShapes(geo, mesh.morphTargetDictionary ?? {});
+    mesh.updateMorphTargets();
     mesh.material = this.material;
     mesh.frustumCulled = false;
     this.mesh = mesh;
-    this.setMorph("male", 1);
     this.stage.add(mesh);
 
     const extras = (gltf.parser.json as { extras?: { joints?: Record<string, number[]> } }).extras;
     this.computeAnchors(geo, extras?.joints ?? {});
   }
 
-  private setMorph(name: string, w: number) {
-    const i = this.morphIndex[name];
-    if (this.mesh?.morphTargetInfluences && i !== undefined) this.mesh.morphTargetInfluences[i] = w;
+  /**
+   * Bakes one body per sample scan, the way the app does (its DexaBodyMapper):
+   * MakeHuman's fat and muscle targets, limited to each region by its mask and
+   * weighted by that region's mass. The latest scan becomes the base mesh; the
+   * Change view's two scans become its morph targets, with their own normals.
+   */
+  private bakeShapes(geo: THREE.BufferGeometry, targets: Record<string, number>) {
+    const base = geo.getAttribute("position");
+    const n = base.count;
+    const masks = this.masks!;
+    const read = (name: string) => {
+      const t = geo.morphAttributes.position[targets[name]];
+      const out = new Float32Array(n * 3);
+      for (let v = 0; v < n; v++) {
+        out[v * 3] = t.getX(v);
+        out[v * 3 + 1] = t.getY(v);
+        out[v * 3 + 2] = t.getZ(v);
+      }
+      return out;
+    };
+    const male = read("male");
+    const fatUp = read("male_fat_up");
+    const fatDown = read("male_fat_down");
+    const muscleUp = read("male_muscle_up");
+    // Muscle girth the app adds to (or takes off) each limb and the chest.
+    const girth = (dir: string, k: Record<string, number>) => {
+      const out = new Float32Array(n * 3);
+      for (const [name, gain] of Object.entries(k)) {
+        const t = read(`prop_${name}_${dir}`);
+        for (let i = 0; i < out.length; i++) out[i] += gain * t[i];
+      }
+      return out;
+    };
+    const girthUp = girth("incr", {
+      "upperarm-circ": 0.6,
+      "thigh-circ": 0.6,
+      "calf-circ": 0.75,
+      "bust-circ": 0.35,
+    });
+    const girthDown = girth("decr", {
+      "upperarm-circ": 1,
+      "thigh-circ": 1,
+      "calf-circ": 1,
+      "bust-circ": 0.5,
+    });
+
+    const waistUp = read("prop_waist-circ_incr");
+    const waistDown = read("prop_waist-circ_decr");
+    const hipsUp = read("prop_hips-circ_incr");
+    const hipsDown = read("prop_hips-circ_decr");
+
+    const bake = (w: Shape) => {
+      const pos = new Float32Array(n * 3);
+      for (let v = 0; v < n; v++) {
+        const o = v * 8;
+        let up = 0;
+        let down = 0;
+        let more = 0;
+        let less = 0;
+        const fat = (x: number, m: number) => {
+          if (x > 0) up += x * m;
+          else down -= x * m;
+        };
+        for (let k = 0; k < 5; k++) {
+          fat(w.fat[k], masks[o + k]);
+          if (w.muscle[k] > 0) more += w.muscle[k] * masks[o + k];
+          else less -= w.muscle[k] * masks[o + k];
+        }
+        fat(w.android, masks[o + 6]);
+        fat(w.gynoid, masks[o + 7]);
+        for (let i = v * 3; i < v * 3 + 3; i++) {
+          pos[i] =
+            base.array[i] +
+            male[i] +
+            up * fatUp[i] +
+            down * fatDown[i] +
+            more * (muscleUp[i] + girthUp[i]) +
+            less * girthDown[i] +
+            Math.max(0, w.waist) * waistUp[i] +
+            Math.max(0, -w.waist) * waistDown[i] +
+            Math.max(0, w.hips) * hipsUp[i] +
+            Math.max(0, -w.hips) * hipsDown[i];
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      g.setIndex(geo.getIndex());
+      g.computeVertexNormals();
+      return { pos, normal: g.getAttribute("normal").array as Float32Array };
+    };
+    const latest = bake(shapeFor(SAMPLE_LATEST));
+    const others = [bake(CHANGE_FROM_SHAPE), bake(CHANGE_TO_SHAPE)];
+    const delta = (x: Float32Array, y: Float32Array) =>
+      new THREE.BufferAttribute(
+        x.map((value, i) => value - y[i]),
+        3,
+      );
+    geo.setAttribute("position", new THREE.BufferAttribute(latest.pos, 3));
+    geo.setAttribute("normal", new THREE.BufferAttribute(latest.normal, 3));
+    geo.morphAttributes.position = others.map((b) => delta(b.pos, latest.pos));
+    geo.morphAttributes.normal = others.map((b) => delta(b.normal, latest.normal));
+    geo.morphTargetsRelative = true;
   }
 
   private computeAnchors(geo: THREE.BufferGeometry, joints: Record<string, number[]>) {
@@ -282,6 +388,17 @@ export class BodyScene {
     if (upperArmR) set("armR", frontAt(1, upperArmR.y, upperArmR.x) ?? upperArmR);
     if (thighL) set("legL", frontAt(2, thighL.y, thighL.x) ?? thighL);
     if (thighR) set("legR", frontAt(3, thighR.y, thighR.x) ?? thighR);
+
+    for (const [name, p] of Object.entries(this.anchors) as [AnchorName, THREE.Vector3][]) {
+      let near = Infinity;
+      for (let v = 0; v < n; v++) {
+        const d = this.tmp.fromBufferAttribute(pos, v).distanceToSquared(p);
+        if (d < near) {
+          near = d;
+          this.anchorVertex[name] = v;
+        }
+      }
+    }
 
     if (this.anchors.belly)
       this.centers.belly = new THREE.Vector3(0, this.anchors.belly.y + 0.6, 0);
@@ -349,8 +466,11 @@ export class BodyScene {
     }
     this.camera.updateMatrixWorld();
 
-    this.setMorph("male_fat_up", f.fatUp);
-    this.setMorph("male_muscle_up", f.muscleUp);
+    const morph = this.mesh?.morphTargetInfluences;
+    if (morph) {
+      morph[0] = f.from;
+      morph[1] = f.to;
+    }
     this.uniforms.uGlow.value = this.look.glow * f.heat;
     this.updateColors(f);
   }
@@ -371,7 +491,17 @@ export class BodyScene {
   project(name: AnchorName): Projected | null {
     const p = this.anchors[name];
     if (!p) return null;
-    const world = this.stage.localToWorld(this.tmp.copy(p));
+    const local = this.tmp.copy(p);
+    const v = this.anchorVertex[name];
+    const weights = this.mesh?.morphTargetInfluences;
+    if (v !== undefined && weights) {
+      this.mesh!.geometry.morphAttributes.position.forEach((t, k) => {
+        local.x += weights[k] * t.getX(v);
+        local.y += weights[k] * t.getY(v);
+        local.z += weights[k] * t.getZ(v);
+      });
+    }
+    const world = this.stage.localToWorld(local);
     const toCam = this.camera.position.clone().sub(world).normalize();
     const normal = new THREE.Vector3(Math.sign(p.x) * 0.3, 0, 1)
       .normalize()

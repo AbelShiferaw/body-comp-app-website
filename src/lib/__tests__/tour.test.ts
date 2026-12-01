@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  CHANGE_FROM,
+  CHANGE_TO,
+  shapeFor,
   fatPct,
   frameAt,
   lb,
@@ -18,6 +21,24 @@ describe("tour sample numbers", () => {
     expect(t.fatPct.toFixed(1)).toBe("17.0");
     expect(t.leanKg.toFixed(1)).toBe("64.5");
     expect(SAMPLE_LATEST.visceralG).toBe(340);
+  });
+
+  it("show a change big enough to see, from the scans' own numbers", () => {
+    const a = totals(CHANGE_FROM);
+    const b = totals(CHANGE_TO);
+    expect(a.fatPct.toFixed(1)).toBe("32.6");
+    expect(b.fatPct.toFixed(1)).toBe("15.0");
+    const text = JSON.stringify(STOPS);
+    expect(text).toContain(`−${lb(a.fatKg - b.fatKg)} fat`);
+    expect(text).toContain(`+${lb(b.leanKg - a.leanKg)} lean`);
+  });
+
+  it("shape the body with the app's formula", () => {
+    const a = shapeFor(CHANGE_FROM);
+    const b = shapeFor(CHANGE_TO);
+    expect(a.fat[4]).toBe(1.6);
+    expect(b.fat[4]).toBeCloseTo((4.8 / 5.5 - 1) / 0.6);
+    for (const w of [...a.fat, ...a.muscle]) expect(Math.abs(w)).toBeLessThanOrEqual(1.6);
   });
 
   it("show weights in pounds, like the app", () => {

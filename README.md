@@ -4,7 +4,7 @@ Marketing site for **Obsessed** (working name), the app that turns DEXA scans in
 
 ## Pages
 
-- `/`: a scroll-driven 3D tour of the app's body (`src/components/tour/`, data in `src/lib/tour.ts`). It uses the app's own CC0 body model (`public/models/body.glb`, copied from `body-comp-app/packages/body_mapping/lib/assets/body.glb`), rendered with three.js. The camera flies close along the body: chest, arms, belly, Fat view, legs, then the Change view (March → November sample scans) and the app's home screen in a phone frame, then the beta waitlist. Numbers are pinned to the body parts they belong to, weights are in pounds like the app, and every number is the app's sample data. Scrolling snaps to the nearest stop; light and dark follow the system setting. `/v2` and `/3d` redirect to `/`.
+- `/`: a scroll-driven 3D tour of the app's body (`src/components/tour/`, data in `src/lib/tour.ts`). It uses the app's own CC0 body model (`public/models/body.glb`, copied from `body-comp-app/packages/body_mapping/lib/assets/body.glb`), rendered with three.js. The camera flies close along the body: chest, arms, belly, Fat view, legs, then the Change view (a second sample person, two scans a year apart, shaped with the app's own scan-to-shape formula plus fitted waist and hip sizes) and the app's home screen in a phone frame, then the beta waitlist. Numbers are pinned to the body parts they belong to, weights are in pounds like the app, and every number is the app's sample data. Scrolling snaps to the nearest stop; light and dark follow the system setting. `/v2` and `/3d` redirect to `/`.
 
 To refresh the phone screenshot, replace `public/screens/home-light.png` and `home-dark.png` (390×844 or larger). To refresh the body, copy the app's `body.glb` again.
 

@@ -84,6 +84,85 @@ export const SAMPLE_LATEST = sampleScan(
   340,
 );
 
+/**
+ * A second sample person for the Change view, a year apart (about 33% to 15%
+ * body fat), so the change is easy to see. Not part of the app's timeline.
+ */
+export const CHANGE_FROM = sampleScan(
+  "Oct 18, 2025",
+  [3.6, 1.9],
+  [10.2, 5.1],
+  [28.5, 15.5],
+  [3.1, 3.1],
+  [7.5, 4.6],
+  1150,
+);
+export const CHANGE_TO = sampleScan(
+  "Oct 17, 2026",
+  [3.75, 0.7],
+  [10.5, 2.1],
+  [29.3, 4.8],
+  [3.15, 0.7],
+  [7.7, 1.9],
+  290,
+);
+
+// --- Body shape (the app's DexaBodyMapper.weightsFor, male, 178 cm) ----------
+
+/** Signed weights per region mask slot: 1 is the full up target, -1 down. */
+export type Shape = {
+  fat: number[];
+  muscle: number[];
+  android: number;
+  gynoid: number;
+  /** Waist and hip measurement targets, like the app's "My measurements". */
+  waist: number;
+  hips: number;
+};
+
+const clampTo = (x: number, m: number) => Math.min(m, Math.max(-m, x));
+const signed = (kg: number, ref: number, up: number, down: number) => {
+  const rel = kg / ref - 1;
+  return clampTo(rel >= 0 ? rel / up : rel / down, 1.6);
+};
+const fatWeight = (kg: number, ref: number) => signed(kg, ref, 1, 0.6);
+
+export function shapeFor(s: Scan, measured = { waist: 0, hips: 0 }): Shape {
+  const { armL, armR, legL, legR, trunk } = s.regions;
+  const fat = [
+    fatWeight(armL.fat, 0.7),
+    fatWeight(armR.fat, 0.7),
+    fatWeight(legL.fat, 2.2),
+    fatWeight(legR.fat, 2.2),
+    fatWeight(trunk.fat, 5.5),
+  ];
+  const muscle = [
+    signed(armL.lean, 3.6, 0.3, 0.25),
+    signed(armR.lean, 3.6, 0.3, 0.25),
+    signed(legL.lean, 10, 0.3, 0.25),
+    signed(legR.lean, 10, 0.3, 0.25),
+    signed(trunk.lean, 28, 0.6, 0.5),
+  ];
+  // Belly and hips: only the shape beyond what trunk and leg fat explain.
+  const band = (kg: number, ref: number, explained: number) =>
+    clampTo((fatWeight(kg, ref) - explained) * 1.2, 1);
+  return {
+    fat,
+    muscle,
+    android: band(s.android.fat, 0.9, fat[4]),
+    gynoid: band(s.gynoid.fat, 2.1, (fat[2] + fat[3]) / 2),
+    ...measured,
+  };
+}
+
+/**
+ * Waist and hip weights for the Change view's sample person, fitted to the
+ * waist typical of their height, weight and body fat: about 108 cm before and
+ * 83 cm after (measured on the mesh at the navel).
+ */
+export const CHANGE_FROM_SHAPE = shapeFor(CHANGE_FROM, { waist: 1.3, hips: 0.15 });
+export const CHANGE_TO_SHAPE = shapeFor(CHANGE_TO, { waist: -0.4, hips: 0 });
+
 export function totals(s: Scan) {
   const parts = [...Object.values(s.regions), s.head];
   const fat = parts.reduce((t, r) => t + r.fat, 0);
@@ -156,8 +235,8 @@ export const fatChangeColor = (rel: number) =>
 
 const NEUTRAL: Rgb[] = Array.from({ length: SLOT_COUNT }, () => PALETTE.neutral);
 const FAT_COLORS: Rgb[] = perSlot(SAMPLE_LATEST).map((m) => fatPctColor(fatPct(m)));
-const START_SLOTS = perSlot(SAMPLE_START);
-const CHANGE_COLORS: Rgb[] = perSlot(SAMPLE_LATEST).map((m, i) =>
+const START_SLOTS = perSlot(CHANGE_FROM);
+const CHANGE_COLORS: Rgb[] = perSlot(CHANGE_TO).map((m, i) =>
   fatChangeColor(change(START_SLOTS[i].fat, m.fat)),
 );
 
@@ -168,8 +247,9 @@ export type Look = {
   heat: number;
   colors: Rgb[];
   highlight: number[];
-  fatUp: number;
-  muscleUp: number;
+  /** Share of the Change view's two bodies; the rest is the latest scan's. */
+  from: number;
+  to: number;
   /** 0 = start scan, 1 = latest scan (drives the timeline readout). */
   scan: number;
 };
@@ -200,7 +280,8 @@ const hl = (...slots: Slot[]) => SLOTS.map((s) => (slots.includes(s) ? 1 : 0));
 const NONE = hl();
 
 const latest = totals(SAMPLE_LATEST);
-const start = totals(SAMPLE_START);
+const from = totals(CHANGE_FROM);
+const to = totals(CHANGE_TO);
 const r = SAMPLE_LATEST.regions;
 const a = SAMPLE_START.regions;
 
@@ -210,10 +291,9 @@ export const lb = (kg: number, d = 1) => `${(kg * LB_PER_KG).toFixed(d)} lb`;
 const pct = (x: number, d = 1) => `${x.toFixed(d)}%`;
 const signedPct = (rel: number) => `${rel > 0 ? "+" : "−"}${Math.abs(rel * 100).toFixed(0)}%`;
 
-// Shape at the start scan vs the latest one. Rough sample weights, shown
-// only as "sample data"; the app solves these from the scan itself.
-const START_SHAPE = { fatUp: 0.55, muscleUp: 0 };
-const LATEST_SHAPE = { fatUp: 0.12, muscleUp: 0.18 };
+const LATEST_SHAPE = { from: 0, to: 0 };
+const FROM_SHAPE = { from: 1, to: 0 };
+const TO_SHAPE = { from: 0, to: 1 };
 
 const studio = (highlight = NONE): Look => ({
   heat: 0,
@@ -326,34 +406,42 @@ export const STOPS: Stop[] = [
     id: "change-start",
     eyebrow: "Change view",
     title: "Pick any two scans.",
-    body: `Here's the sample body on ${SAMPLE_START.date}, at ${pct(start.fatPct)} body fat. Keep scrolling to move to the latest scan.`,
+    body: `A second sample person on ${CHANGE_FROM.date}, at ${pct(from.fatPct)} body fat. Keep scrolling to see the scan a year later.`,
     pins: [],
     timeline: true,
     view: { center: "belly", dy: -1.5, yaw: 0.1, pitch: 0.04, dist: 22 },
-    look: { heat: 1, colors: NEUTRAL, highlight: NONE, ...START_SHAPE, scan: 0 },
+    look: { heat: 1, colors: NEUTRAL, highlight: NONE, ...FROM_SHAPE, scan: 0 },
   },
   {
     id: "change-end",
     eyebrow: "Change view",
     title: "See exactly what changed.",
-    body: `Blue is fat lost. ${SAMPLE_START.date.slice(0, 6)} to ${SAMPLE_LATEST.date.slice(0, 5)}: −${lb(start.fatKg - latest.fatKg)} fat, +${lb(latest.leanKg - start.leanKg)} lean, ${pct(start.fatPct)} → ${pct(latest.fatPct)} body fat.`,
+    body: `Blue is fat lost. ${CHANGE_FROM.date} to ${CHANGE_TO.date}: −${lb(from.fatKg - to.fatKg)} fat, +${lb(to.leanKg - from.leanKg)} lean, ${pct(from.fatPct)} → ${pct(to.fatPct)} body fat.`,
     pins: [
       {
         anchor: "belly",
         label: "Belly fat",
-        value: signedPct(change(SAMPLE_START.android.fat, SAMPLE_LATEST.android.fat)),
+        value: signedPct(change(CHANGE_FROM.android.fat, CHANGE_TO.android.fat)),
       },
-      { anchor: "armR", label: "Right arm fat", value: signedPct(change(a.armR.fat, r.armR.fat)) },
-      { anchor: "legL", label: "Left leg fat", value: signedPct(change(a.legL.fat, r.legL.fat)) },
+      {
+        anchor: "hips",
+        label: "Hip fat",
+        value: signedPct(change(CHANGE_FROM.gynoid.fat, CHANGE_TO.gynoid.fat)),
+      },
+      {
+        anchor: "legL",
+        label: "Left leg fat",
+        value: signedPct(change(CHANGE_FROM.regions.legL.fat, CHANGE_TO.regions.legL.fat)),
+      },
     ],
     legend: [
       { color: PALETTE.regress, label: "+30% fat" },
       { color: PALETTE.neutral, label: "no change" },
-      { color: PALETTE.progress, label: "−30% fat" },
+      { color: PALETTE.progress, label: "−30% fat or more" },
     ],
     timeline: true,
     view: { center: "belly", dy: -1.5, yaw: -0.1, pitch: 0.04, dist: 20 },
-    look: { heat: 1, colors: CHANGE_COLORS, highlight: NONE, ...LATEST_SHAPE, scan: 1 },
+    look: { heat: 1, colors: CHANGE_COLORS, highlight: NONE, ...TO_SHAPE, scan: 1 },
   },
   {
     id: "app",
@@ -396,8 +484,8 @@ export function lerpLook(x: Look, y: Look, t: number): Look {
     heat: lerp(x.heat, y.heat, t),
     colors: x.colors.map((c, i) => lerpRgb(c, y.colors[i], t)),
     highlight: x.highlight.map((h, i) => lerp(h, y.highlight[i], t)),
-    fatUp: lerp(x.fatUp, y.fatUp, t),
-    muscleUp: lerp(x.muscleUp, y.muscleUp, t),
+    from: lerp(x.from, y.from, t),
+    to: lerp(x.to, y.to, t),
     scan: lerp(x.scan, y.scan, t),
   };
 }
