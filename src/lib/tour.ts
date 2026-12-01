@@ -156,9 +156,9 @@ export function shapeFor(s: Scan, measured = { waist: 0, hips: 0 }): Shape {
 }
 
 /**
- * Waist and hip weights for the Change view's sample person, fitted to the
- * waist typical of their height, weight and body fat: about 108 cm before and
- * 83 cm after (measured on the mesh at the navel).
+ * Waist and hip weights for the Change view's sample person. Hand-fitted to an
+ * estimate of a typical waist for their build: 106 cm before and 84 cm after,
+ * measured on the mesh at the navel, before muscle shape.
  */
 export const CHANGE_FROM_SHAPE = shapeFor(CHANGE_FROM, { waist: 1.3, hips: 0.15 });
 export const CHANGE_TO_SHAPE = shapeFor(CHANGE_TO, { waist: -0.4, hips: 0 });
