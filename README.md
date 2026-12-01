@@ -32,9 +32,9 @@ npm run build
 
 ## Waitlist
 
-The form posts to a Server Action (`src/app/actions.ts`) that validates input (`src/lib/waitlist-form.ts`) and calls the Supabase function `join_waitlist` with the **publishable** key (`src/lib/waitlist.ts`). The `waitlist` table is closed to anon and signed-in users (RLS on, no policies, no grants); the function ignores duplicate emails so the form never reveals who has signed up. No secret keys live in this repo or in Vercel.
+The form posts to a Server Action (`src/app/actions.ts`) that validates input (`src/lib/waitlist-form.ts`) and posts it, with the **publishable** key and the visitor's IP, to the Supabase edge function `join-waitlist` (`src/lib/waitlist.ts`). That function checks the Cloudflare Turnstile token from the form, allows 5 signups per visitor per hour (1,000 in total), and writes through `join_waitlist()`, which only it may call. The `waitlist` table is closed to anon and signed-in users; duplicate emails are ignored so the form never reveals who has signed up. No secret keys live in this repo or in Vercel: the Turnstile secret is a Supabase edge-function secret.
 
-The table and function are defined in the app repo's Supabase migrations (`supabase/migrations/20261120090000_waitlist.sql`), since both share one Supabase project. Read signups in the Supabase dashboard (Table editor → `waitlist`) or export as CSV.
+The table, function and edge function live in the app repo (`supabase/`), since both share one Supabase project; `docs/security.md` there covers the Turnstile setup. With `NEXT_PUBLIC_TURNSTILE_SITE_KEY` unset the form shows no widget, and the edge function skips the check while its secret is unset. Read signups in the Supabase dashboard (Table editor → `waitlist`) or export as CSV.
 
 Without `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY`, the form shows "The waitlist isn't open yet".
 
@@ -43,6 +43,7 @@ Without `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY`, the form shows "The waitlis
 1. In Vercel, **Add New → Project**, import `AbelShiferaw/body-comp-app-website`. Framework preset: Next.js (defaults are fine).
 2. Set environment variables (Production and Preview):
    - `NEXT_PUBLIC_SITE_URL`: the production URL, e.g. `https://obsessed.app`
+   - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: site key of the "Obsessed website" Turnstile widget (optional)
    - `NEXT_PUBLIC_CONTACT_EMAIL`: public contact address
    - `NEXT_PUBLIC_LEGAL_ENTITY`: company name for the footer and legal pages
    - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`: from Supabase → Project settings → API keys

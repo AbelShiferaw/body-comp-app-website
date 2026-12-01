@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useActionState } from "react";
 
 import { joinWaitlist, type WaitlistState } from "@/app/actions";
+import { Turnstile } from "@/components/turnstile";
+import { site } from "@/lib/site";
 
 const initialState: WaitlistState = { status: "idle" };
 
@@ -89,6 +91,8 @@ export function WaitlistForm() {
           .
         </span>
       </label>
+
+      {site.turnstileSiteKey && <Turnstile siteKey={site.turnstileSiteKey} resetKey={state} />}
 
       {state.status === "error" && (
         <p role="alert" className="text-sm font-medium text-fat">
