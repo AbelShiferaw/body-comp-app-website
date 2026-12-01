@@ -79,6 +79,13 @@ export function Tour() {
     redrawRef.current();
   }, [mood, status]);
 
+  // Opening /#section directly: smooth scrolling and mandatory snapping stop
+  // the browser's own jump, so land on the section here.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: "instant" });
+  }, []);
+
   // Scene setup and the render loop.
   useEffect(() => {
     const canvas = canvasRef.current!;
