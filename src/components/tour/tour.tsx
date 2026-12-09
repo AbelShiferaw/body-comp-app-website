@@ -387,8 +387,9 @@ function AppEnding({ mood, narrow }: { mood: Mood; narrow: boolean }) {
     <div className="flex items-end gap-3 md:items-center md:gap-8">
       <Phone
         light={mood === "dark" ? screens.home.dark : screens.home.light}
-        alt="The app's home screen: the 3D body with body fat, lean mass and visceral fat"
+        alt="The app's home screen: level 3, body fat, lean mass and visceral fat, and the 3D body with lean mass pinned to each arm, each leg and the belly"
         sizes="260px"
+        priority
         className={narrow ? "w-[34%] shrink-0" : "h-[min(66vh,520px)] w-auto shrink-0"}
       />
       <div className="pointer-events-auto rounded-2xl border border-outline bg-surface/95 p-4 shadow-xl md:p-5">
