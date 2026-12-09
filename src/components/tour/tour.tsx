@@ -1,9 +1,8 @@
 "use client";
 
 // The home page tour: a sticky 3D body over one full-screen section per stop
-// (src/lib/tour.ts). The browser's own scroll snapping moves one stop per
-// swipe or wheel flick (trackpad momentum included); when the stop changes,
-// the camera flies there in a short timed move. Numbers are pinned to the body
+// (src/lib/tour.ts). Plain page scrolling, no snapping: the camera follows the
+// scroll position, one screen of scrolling per stop. Numbers are pinned to the body
 // parts they belong to, and light or dark follows the system setting.
 import { useEffect, useRef, useState } from "react";
 
@@ -22,9 +21,6 @@ import {
 import { Phone } from "../phone";
 import type { BodyScene } from "./body-scene";
 
-/** Camera move between neighbouring stops, ms. The change stop plays slower. */
-const MOVE_MS = 750;
-const CHANGE_MS = 1600;
 /** Right edge (px) of the caption on desktop: left-10 + 26rem + a gap. */
 const CAPTION_RIGHT = 40 + 416 + 16;
 const START_FAT = totals(CHANGE_FROM).fatPct;
@@ -45,14 +41,15 @@ function useMedia(query: string) {
 }
 
 /**
- * The stop whose section fills the screen. 0 before the window reports a
- * height (first frame, hidden tabs), never NaN.
+ * How far the page has scrolled through the tour, in stops (0 to LAST): one
+ * screen of scrolling is one stop. 0 before the window reports a height
+ * (first frame, hidden tabs), never NaN.
  */
-function activeStop(track: HTMLElement | null) {
+function scrollProgress(track: HTMLElement | null) {
   const vh = window.innerHeight;
   if (!track || !(vh > 0)) return 0;
-  const i = Math.round(-track.getBoundingClientRect().top / vh);
-  return Number.isFinite(i) ? Math.min(LAST, Math.max(0, i)) : 0;
+  const p = -track.getBoundingClientRect().top / vh;
+  return Number.isFinite(p) ? Math.min(LAST, Math.max(0, p)) : 0;
 }
 
 export function Tour() {
@@ -79,8 +76,8 @@ export function Tour() {
     redrawRef.current();
   }, [mood, status]);
 
-  // Opening /#section directly: smooth scrolling and mandatory snapping stop
-  // the browser's own jump, so land on the section here.
+  // Opening /#section directly: smooth scrolling can stop the browser's own
+  // jump, so land on the section here.
   useEffect(() => {
     const id = window.location.hash.slice(1);
     if (id) document.getElementById(id)?.scrollIntoView({ behavior: "instant" });
@@ -95,17 +92,11 @@ export function Tour() {
     let spin = 0;
     let dragging = false;
     let lastX = 0;
-    // Shown progress: eases from `from` to the active stop over `duration`.
     let shown = 0;
-    let from = 0;
-    let to = 0;
-    let startT = 0;
-    let duration = 0;
     let lastShown = -1;
     let lastSpin = 0;
     let dirty = true;
     let cardWidths = new WeakMap<HTMLElement, number>();
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const onDown = (e: PointerEvent) => {
       dragging = true;
@@ -117,50 +108,6 @@ export function Tour() {
       lastX = e.clientX;
     };
     const onUp = () => (dragging = false);
-    // Mouse wheel and trackpad: one flick moves exactly one stop. The rest of
-    // the flick, trackpad momentum included, is ignored until it dies down,
-    // so a hard swipe can't skip stops or stop half way. Touch screens use
-    // the browser's own snapping (see the sections below).
-    let wanted: number | null = null;
-    let locked = false;
-    let moveEnd = 0;
-    let lastWheel = 0;
-    let acc = 0;
-    const goTo = (track: HTMLElement, index: number) => {
-      const top = window.scrollY + track.getBoundingClientRect().top;
-      const y = index > LAST ? top + track.offsetHeight : top + index * window.innerHeight;
-      wanted = Math.min(LAST, index);
-      window.scrollTo({ top: y, behavior: reduced ? "auto" : "smooth" });
-    };
-    const onWheel = (e: WheelEvent) => {
-      const track = trackRef.current;
-      const vh = window.innerHeight;
-      if (!track || !(vh > 0) || e.ctrlKey) return;
-      const rect = track.getBoundingClientRect();
-      const dir = Math.sign(e.deltaY);
-      // At the top of the waitlist, a flick up goes back to the last stop.
-      const backFromWaitlist = dir < 0 && Math.abs(rect.bottom) < 2;
-      // Otherwise only while a tour stop fills the screen; the waitlist
-      // scrolls normally.
-      if (!backFromWaitlist && (rect.top > 1 || rect.bottom < vh - 1)) return;
-      const i = backFromWaitlist ? LAST + 1 : activeStop(track);
-      if (dir < 0 && i === 0 && rect.top > -1) return;
-      e.preventDefault();
-      const now = performance.now();
-      const gap = now - lastWheel;
-      lastWheel = now;
-      if (locked) {
-        if (now > moveEnd && gap > 180) locked = false;
-        else return;
-      }
-      acc = gap > 180 ? e.deltaY : acc + e.deltaY;
-      if (Math.abs(acc) < 25) return;
-      goTo(track, i + Math.sign(acc));
-      acc = 0;
-      locked = true;
-      moveEnd = now + 650;
-    };
-    window.addEventListener("wheel", onWheel, { passive: false });
     canvas.addEventListener("pointerdown", onDown);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
@@ -173,29 +120,12 @@ export function Tour() {
       return n ? { x: 0, y: -0.06 } : { x: 0.12, y: 0 };
     };
 
-    const tick = (t: number) => {
+    const tick = () => {
       raf = requestAnimationFrame(tick);
       if (!scene?.loaded) return;
-      const settled = activeStop(trackRef.current);
-      if (wanted !== null && settled === wanted) wanted = null;
-      // Start flying as soon as a flick asks for a stop, not when the page
-      // has scrolled half way there.
-      const target = wanted ?? settled;
-      if (target !== to) {
-        // A new stop: fly there from wherever the camera is now.
-        from = shown;
-        to = target;
-        startT = t;
-        const steps = Math.abs(to - from);
-        const slow =
-          steps <= 1 && (to === CHANGE_START + 1 || Math.round(from) === CHANGE_START + 1);
-        duration = reduced ? 0 : (slow ? CHANGE_MS : MOVE_MS) * Math.sqrt(Math.max(steps, 0.4));
-        // The visitor's drag-spin eases back on the way.
-        spin *= 0.5;
-      }
-      const u = duration > 0 ? Math.min(1, (t - startT) / duration) : 1;
-      shown = from + (to - from) * u;
-      if (!dragging && u >= 1 && Math.abs(spin) > 0.0005) spin *= 0.92;
+      // Plain scrolling: the camera follows the scroll position directly.
+      shown = scrollProgress(trackRef.current);
+      if (!dragging && Math.abs(spin) > 0.0005 && shown !== lastShown) spin *= 0.9;
 
       // Nothing moved: skip the frame entirely.
       if (!dirty && shown === lastShown && spin === lastSpin) return;
@@ -278,7 +208,7 @@ export function Tour() {
         ro.observe(canvas);
         await scene.load("/models/body.glb");
         if (disposed) return;
-        shown = from = to = activeStop(trackRef.current);
+        shown = scrollProgress(trackRef.current);
         setStatus("ready");
         raf = requestAnimationFrame(tick);
       })
@@ -292,7 +222,6 @@ export function Tour() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
-      window.removeEventListener("wheel", onWheel);
       scene?.dispose();
       sceneRef.current = null;
     };
@@ -396,15 +325,10 @@ export function Tour() {
       {/* The track is one screen per stop: the sticky scene above takes the
           first, this spacer the rest. */}
       <div aria-hidden style={{ height: `${LAST * 100}svh` }} />
-      {/* One full-screen snap point per stop; the scene shows the active one. */}
+      {/* One full-screen section per stop, for links such as /#change-start. */}
       <div className="pointer-events-none absolute inset-x-0 top-0">
         {STOPS.map((stop) => (
-          <section
-            key={stop.id}
-            id={stop.id}
-            aria-label={stop.title}
-            className="h-[100svh] snap-start snap-always"
-          />
+          <section key={stop.id} id={stop.id} aria-label={stop.title} className="h-[100svh]" />
         ))}
       </div>
     </div>

@@ -11,7 +11,7 @@ export default function Home() {
         <Tour />
         <section
           id="waitlist"
-          className="snap-start scroll-mt-0 border-t border-outline bg-surface-high/50 pt-16"
+          className="scroll-mt-0 border-t border-outline bg-surface-high/50 pt-16"
         >
           <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2">
             <div className="max-w-lg">
@@ -37,9 +37,7 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <div className="snap-end">
-        <SiteFooter />
-      </div>
+      <SiteFooter />
     </>
   );
 }

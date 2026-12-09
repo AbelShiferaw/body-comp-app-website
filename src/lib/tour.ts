@@ -461,7 +461,7 @@ const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (x: number) => x * x * (3 - 2 * x);
 
 /** Share of each scroll segment spent holding still at a stop. */
-export const HOLD = 0.04;
+export const HOLD = 0.12;
 
 /** Eased progress between stop k and k+1 for raw scroll progress p. */
 export function segment(p: number, count = STOPS.length) {
