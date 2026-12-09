@@ -21,6 +21,11 @@ describe("tour sample numbers", () => {
     expect(t.fatPct.toFixed(1)).toBe("17.0");
     expect(t.leanKg.toFixed(1)).toBe("64.5");
     expect(SAMPLE_LATEST.visceralG).toBe(340);
+    // Visceral fat in pounds too, as the app shows it: 0.75 lb, −0.62 lb since Mar.
+    const text = JSON.stringify(STOPS);
+    expect(text).toContain("0.75 lb");
+    expect(text).toContain("−0.62 lb since Mar");
+    expect(text).not.toMatch(/\d g\b/);
   });
 
   it("show a change big enough to see, from the scans' own numbers", () => {

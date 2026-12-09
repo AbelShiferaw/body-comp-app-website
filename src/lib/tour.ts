@@ -321,7 +321,7 @@ export const STOPS: Stop[] = [
     stats: [
       { label: "Body fat", value: pct(latest.fatPct) },
       { label: "Lean mass", value: lb(latest.leanKg) },
-      { label: "Visceral fat", value: `${SAMPLE_LATEST.visceralG} g` },
+      { label: "Visceral fat", value: lb(SAMPLE_LATEST.visceralG / 1000, 2) },
     ],
     view: { center: "arms", dy: 2.2, yaw: 0.25, pitch: 0.04, dist: 15 },
     look: studio(),
@@ -358,8 +358,8 @@ export const STOPS: Stop[] = [
       {
         anchor: "abdomen",
         label: "Visceral fat",
-        value: `${SAMPLE_LATEST.visceralG} g`,
-        note: `−${SAMPLE_START.visceralG - SAMPLE_LATEST.visceralG} g since Mar`,
+        value: lb(SAMPLE_LATEST.visceralG / 1000, 2),
+        note: `−${lb((SAMPLE_START.visceralG - SAMPLE_LATEST.visceralG) / 1000, 2)} since Mar`,
       },
     ],
     view: { center: "belly", dy: 0, yaw: 0.3, pitch: 0.12, dist: 10 },
