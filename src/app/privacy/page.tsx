@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   const email = site.contactEmail;
   return (
-    <LegalPage title="Privacy policy" updated="November 20, 2026">
+    <LegalPage title="Privacy policy" updated="December 18, 2026">
       <p>
         This policy explains what {site.legalEntity} (&quot;{site.name}&quot;, &quot;we&quot;,
         &quot;us&quot;) collects when you use this website and the {site.name} mobile app (together,
@@ -50,8 +50,16 @@ export default function PrivacyPage() {
           bone density, and the date and provider of each scan.
         </li>
         <li>
-          <strong>Body photos or video</strong>, only if you choose to use photo-based estimates or
-          photo check-ins.
+          <strong>Body photos</strong>, only if you take them in the app. The app measures your
+          front and side photos on your phone and saves only the measurements (such as waist and
+          hips) and the weight you enter with them. The photos themselves are not saved by us.
+        </li>
+        <li>
+          <strong>Photo body-fat estimates</strong>, only if you tick the box that asks for one. A
+          small copy of your two photos, with location and other photo metadata removed, is sent
+          once, together with your sex, age, height, weight and measurements, through our server to
+          an AI model provider (Anthropic) that returns an estimated body-fat range. We save the
+          range, not the photos. Estimates are approximate and are not a medical measurement.
         </li>
         <li>
           <strong>Provider connection status</strong>. When you connect a DEXA provider such as
@@ -116,6 +124,11 @@ export default function PrivacyPage() {
       </p>
       <ul>
         <li>Cloud database, storage and authentication hosting (Supabase).</li>
+        <li>
+          AI model provider (Anthropic), only for photo body-fat estimates you ask for. Under its
+          commercial terms it may not use this data to train its models, and it keeps it only for a
+          limited time for safety and abuse monitoring.
+        </li>
         <li>Website hosting (Vercel).</li>
         <li>Sign-in providers you choose (Apple, Google).</li>
         <li>Subscription management (RevenueCat), the App Store and Google Play.</li>
