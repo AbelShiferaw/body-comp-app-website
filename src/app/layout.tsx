@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Chakra_Petch, Inter } from "next/font/google";
+import Script from "next/script";
 
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -45,7 +46,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${inter.variable} ${archivo.variable} ${chakra.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col font-sans">{children}</body>
+      <body className="flex min-h-full flex-col font-sans">
+        {children}
+        {/* Vercel Web Analytics: counts page views without cookies. Turn it on
+            in the Vercel project (Analytics tab); see README. */}
+        {site.webAnalytics && <Script src="/_vercel/insights/script.js" />}
+      </body>
     </html>
   );
 }

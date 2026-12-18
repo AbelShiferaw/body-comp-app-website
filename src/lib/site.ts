@@ -12,6 +12,11 @@ export const site = {
   legalEntity: process.env.NEXT_PUBLIC_LEGAL_ENTITY ?? "[LEGAL ENTITY]",
   /** Cloudflare Turnstile site key for the waitlist form; no widget while unset. */
   turnstileSiteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "",
+  /**
+   * Vercel Web Analytics (cookie-free page-view counts). Vercel sets VERCEL=1
+   * on its builds; the script only exists there, so local builds skip it.
+   */
+  webAnalytics: process.env.VERCEL === "1",
 } as const;
 
 /** Version of the waitlist consent text, stored with each signup. */

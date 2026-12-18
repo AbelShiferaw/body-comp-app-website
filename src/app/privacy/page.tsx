@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   const email = site.contactEmail;
   return (
-    <LegalPage title="Privacy policy" updated="November 20, 2026">
+    <LegalPage title="Privacy policy" updated="December 18, 2026">
       <p>
         This policy explains what {site.legalEntity} (&quot;{site.name}&quot;, &quot;we&quot;,
         &quot;us&quot;) collects when you use this website and the {site.name} mobile app (together,
@@ -32,6 +32,11 @@ export default function PrivacyPage() {
           <strong>Technical data</strong> our hosting provider records when you load a page, such as
           IP address, browser type and the pages requested. We do not use advertising cookies or
           cross-site trackers on this website.
+        </li>
+        <li>
+          <strong>Visit statistics</strong>: we use Vercel Web Analytics to count page views,
+          referring sites, countries and device types. It sets no cookies and does not identify you
+          or follow you to other sites.
         </li>
       </ul>
       <h3>In the app</h3>
