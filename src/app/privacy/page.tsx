@@ -33,6 +33,11 @@ export default function PrivacyPage() {
           IP address, browser type and the pages requested. We do not use advertising cookies or
           cross-site trackers on this website.
         </li>
+        <li>
+          <strong>Visit statistics</strong>: we use Vercel Web Analytics to count page views,
+          referring sites, countries and device types. It sets no cookies and does not identify you
+          or follow you to other sites.
+        </li>
       </ul>
       <h3>In the app</h3>
       <ul>

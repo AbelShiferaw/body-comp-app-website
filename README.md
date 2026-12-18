@@ -49,6 +49,7 @@ Without `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY`, the form shows "The waitlis
    - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`: from Supabase → Project settings → API keys
 3. Apply the waitlist migration to the Supabase project (`supabase db push` from the app repo).
 4. Add the domain under Project → Settings → Domains.
+5. Turn on **Analytics** (Project → Analytics → Enable). The layout loads Vercel's cookie-free Web Analytics script on Vercel builds only (`site.webAnalytics`); it reports nothing until this is on. The Hobby plan includes it.
 
 Vercel's Hobby plan is for non-commercial use only; move to **Pro** before launch.
 
