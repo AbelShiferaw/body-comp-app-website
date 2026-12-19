@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   const email = site.contactEmail;
   return (
-    <LegalPage title="Privacy policy" updated="December 18, 2026">
+    <LegalPage title="Privacy policy" updated="December 19, 2026">
       <p>
         This policy explains what {site.legalEntity} (&quot;{site.name}&quot;, &quot;we&quot;,
         &quot;us&quot;) collects when you use this website and the {site.name} mobile app (together,
@@ -62,9 +62,11 @@ export default function PrivacyPage() {
         <li>
           <strong>Photo body-fat estimates</strong>, only if you tick the box that asks for one. A
           small copy of your two photos, with location and other photo metadata removed, is sent
-          once, together with your sex, age, height, weight and measurements, through our server to
-          an AI model provider (Anthropic) that returns an estimated body-fat range. We save the
-          range, not the photos. Estimates are approximate and are not a medical measurement.
+          once, together with your sex, age, height, weight, measurements and your earlier body-fat
+          readings (DEXA scans and past photo estimates, so new estimates stay consistent), through
+          our server to an AI model provider (Anthropic) that returns an estimated body-fat
+          percentage. We save the estimate, not the photos. Estimates are approximate and are not a
+          medical measurement.
         </li>
         <li>
           <strong>Provider connection status</strong>. When you connect a DEXA provider such as
