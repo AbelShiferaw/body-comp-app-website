@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   const email = site.contactEmail;
   return (
-    <LegalPage title="Privacy policy" updated="December 19, 2026">
+    <LegalPage title="Privacy policy" updated="December 27, 2026">
       <p>
         This policy explains what {site.legalEntity} (&quot;{site.name}&quot;, &quot;we&quot;,
         &quot;us&quot;) collects when you use this website and the {site.name} mobile app (together,
@@ -56,8 +56,14 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Body photos</strong>, only if you take them in the app. The app measures your
-          front and side photos on your phone and saves only the measurements (such as waist and
-          hips) and the weight you enter with them. The photos themselves are not saved by us.
+          front and side photos on your phone and saves the measurements (such as waist and hips)
+          and the weight you enter with them to your account. The photos themselves stay on your
+          phone: the app keeps them in its own private storage, separate for each account, so you
+          can look back at them under &quot;Your photos&quot;. They are not uploaded to our servers
+          or added to your photo library unless you tap &quot;Save to Photos&quot;. Your
+          phone&apos;s own backup (such as iCloud Backup) may include them. You can delete them in
+          the app at any time, and they are deleted from the phone when you delete your account or
+          the app.
         </li>
         <li>
           <strong>Photo body-fat estimates</strong>, only if you tick the box that asks for one. A
@@ -65,8 +71,11 @@ export default function PrivacyPage() {
           once, together with your sex, age, height, weight, measurements and your earlier body-fat
           readings (DEXA scans and past photo estimates, so new estimates stay consistent), through
           our server to an AI model provider (Anthropic) that returns an estimated body-fat
-          percentage. We save the estimate, not the photos. Estimates are approximate and are not a
-          medical measurement.
+          percentage. We save the estimate, not the photos: our server passes them on and does not
+          keep them. Anthropic deletes them within 30 days, or keeps them for up to 2 years if its
+          automated safety systems flag the request for possible misuse. You can ask for one
+          estimate a week, plus one retry. Estimates are approximate and are not a medical
+          measurement.
         </li>
         <li>
           <strong>Provider connection status</strong>. When you connect a DEXA provider such as
@@ -133,8 +142,9 @@ export default function PrivacyPage() {
         <li>Cloud database, storage and authentication hosting (Supabase).</li>
         <li>
           AI model provider (Anthropic), only for photo body-fat estimates you ask for. Under its
-          commercial terms it may not use this data to train its models, and it keeps it only for a
-          limited time for safety and abuse monitoring.
+          commercial terms it may not use this data to train its models. It deletes it within 30
+          days, unless its safety systems flag a request for possible misuse, in which case it may
+          keep it for up to 2 years.
         </li>
         <li>Website hosting (Vercel).</li>
         <li>Sign-in providers you choose (Apple, Google).</li>
