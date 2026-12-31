@@ -69,15 +69,19 @@ export default function PrivacyPage() {
         <li>
           <strong>Photo body-fat estimates</strong>, only if you tick the box that asks for one. A
           small copy of your photos (front, side and back if you took one), with location and other
-          photo metadata removed, is sent once, together with your sex, age, height, weight,
-          measurements and your earlier photo estimates (so new estimates stay consistent; your DEXA
-          results are not sent), through our server to an AI model provider (Anthropic) that returns
-          an estimated body-fat percentage and body measurements (such as waist, hips and chest),
-          which we save to your account. With the same request the model also reads how you look, so
-          the app can shape and color your 3D body after you: the size and definition of each muscle
-          group, your hair type and color, and your skin tone. That reading is sent back to your
-          phone and kept only there; our server does not store it. We save the estimate and
-          measurements, not the photos: our server passes the photos on and does not keep them.
+          photo metadata removed and your face blurred on your phone, is sent once, together with
+          your sex, age, height, weight, measurements and your earlier photo estimates (so new
+          estimates stay consistent; your DEXA results are not sent), through our server to an AI
+          model provider (Anthropic) that returns an estimated body-fat percentage and body
+          measurements (such as waist, hips and chest), which we save to your account. With the same
+          request the model also reads how you look, so the app can shape and color your 3D body
+          after you: the size and definition of each muscle group, your hair type and color, and
+          your skin tone. That reading is sent back to your phone and kept only there; our server
+          does not store it. We save the estimate and measurements, not the photos: our server
+          passes the photos on and does not keep them. Your phone finds your face only to blur it.
+          If it can&apos;t find your face in the front or side photo, nothing is sent; a back photo
+          with that problem is left out. Only your own face is blurred, so other people in the photo
+          are not, and your hair stays visible. The photos kept on your phone are not blurred.
           Anthropic deletes them within 30 days, or keeps them for up to 2 years if its automated
           safety systems flag the request for possible misuse. You can ask for one estimate a week,
           plus one retry. If you also have DEXA scans, our server lines your photo estimates up with
@@ -105,11 +109,12 @@ export default function PrivacyPage() {
       <h2>2. Consumer health data and your consent</h2>
       <p>
         Your body composition data and body photos are health data. We collect and process them only
-        after you give separate, explicit consent in the app, and only to provide the features you
-        use: building and updating your 3D body, showing trends, comparisons and estimates. You can
-        withdraw consent at any time in the app; we will then stop processing that data and delete
-        it as described below. Residents of Washington, Nevada and other states with consumer health
-        data laws have the rights described in section 8.
+        after you give separate, explicit consent in the app (before your first photo or scan, even
+        if you never ask for an estimate), and only to provide the features you use: building and
+        updating your 3D body, showing trends, comparisons and estimates. You can withdraw consent
+        at any time in the app; we will then stop processing that data and delete it as described
+        below. Residents of Washington, Nevada and other states with consumer health data laws have
+        the rights described in section 8.
       </p>
       <p>
         We do not collect biometric identifiers such as face geometry, and we do not use your photos
