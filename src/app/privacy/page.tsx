@@ -57,28 +57,29 @@ export default function PrivacyPage() {
         <li>
           <strong>Body photos</strong>, only if you take them in the app. The app measures your
           front and side photos on your phone and saves the measurements (such as waist and hips)
-          and the weight you enter with them to your account. The photos themselves stay on your
-          phone: the app keeps them in its own private storage, separate for each account, so you
-          can look back at them under &quot;Your photos&quot;. They are not uploaded to our servers
-          or added to your photo library unless you tap &quot;Save to Photos&quot;. Your
-          phone&apos;s own backup (such as iCloud Backup) may include them. You can delete them in
-          the app at any time, and they are deleted from the phone when you delete your account or
-          the app.
+          and the weight you enter with them to your account. You can also add a back photo; it is
+          not measured, only kept with the set and, if you ask for an estimate, sent with it. The
+          photos themselves stay on your phone: the app keeps them in its own private storage,
+          separate for each account, so you can look back at them under &quot;Your photos&quot;.
+          They are not uploaded to our servers or added to your photo library unless you tap
+          &quot;Save to Photos&quot;. Your phone&apos;s own backup (such as iCloud Backup) may
+          include them. You can delete them in the app at any time, and they are deleted from the
+          phone when you delete your account or the app.
         </li>
         <li>
           <strong>Photo body-fat estimates</strong>, only if you tick the box that asks for one. A
-          small copy of your two photos, with location and other photo metadata removed, is sent
-          once, together with your sex, age, height, weight, measurements and your earlier photo
-          estimates (so new estimates stay consistent; your DEXA results are not sent), through our
-          server to an AI model provider (Anthropic) that returns an estimated body-fat percentage.
-          We save the estimate, not the photos: our server passes them on and does not keep them.
-          Anthropic deletes them within 30 days, or keeps them for up to 2 years if its automated
-          safety systems flag the request for possible misuse. You can ask for one estimate a week,
-          plus one retry. If you also have DEXA scans, our server lines your photo estimates up with
-          a scan taken within 7 days of them and adjusts later estimates by that gap, labeled
-          &ldquo;calibrated to your DEXA&rdquo;; this is plain arithmetic on our server, and the AI
-          model never sees your DEXA results. Estimates are approximate and are not a medical
-          measurement.
+          small copy of your photos (front, side and back if you took one), with location and other
+          photo metadata removed, is sent once, together with your sex, age, height, weight,
+          measurements and your earlier photo estimates (so new estimates stay consistent; your DEXA
+          results are not sent), through our server to an AI model provider (Anthropic) that returns
+          an estimated body-fat percentage. We save the estimate, not the photos: our server passes
+          them on and does not keep them. Anthropic deletes them within 30 days, or keeps them for
+          up to 2 years if its automated safety systems flag the request for possible misuse. You
+          can ask for one estimate a week, plus one retry. If you also have DEXA scans, our server
+          lines your photo estimates up with a scan taken within 7 days of them and adjusts later
+          estimates by that gap, labeled &ldquo;calibrated to your DEXA&rdquo;; this is plain
+          arithmetic on our server, and the AI model never sees your DEXA results. Estimates are
+          approximate and are not a medical measurement.
         </li>
         <li>
           <strong>Provider connection status</strong>. When you connect a DEXA provider such as
