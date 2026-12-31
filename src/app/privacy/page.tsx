@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   const email = site.contactEmail;
   return (
-    <LegalPage title="Privacy policy" updated="December 27, 2026">
+    <LegalPage title="Privacy policy" updated="December 31, 2026">
       <p>
         This policy explains what {site.legalEntity} (&quot;{site.name}&quot;, &quot;we&quot;,
         &quot;us&quot;) collects when you use this website and the {site.name} mobile app (together,
@@ -72,14 +72,19 @@ export default function PrivacyPage() {
           photo metadata removed, is sent once, together with your sex, age, height, weight,
           measurements and your earlier photo estimates (so new estimates stay consistent; your DEXA
           results are not sent), through our server to an AI model provider (Anthropic) that returns
-          an estimated body-fat percentage. We save the estimate, not the photos: our server passes
-          them on and does not keep them. Anthropic deletes them within 30 days, or keeps them for
-          up to 2 years if its automated safety systems flag the request for possible misuse. You
-          can ask for one estimate a week, plus one retry. If you also have DEXA scans, our server
-          lines your photo estimates up with a scan taken within 7 days of them and adjusts later
-          estimates by that gap, labeled &ldquo;calibrated to your DEXA&rdquo;; this is plain
-          arithmetic on our server, and the AI model never sees your DEXA results. Estimates are
-          approximate and are not a medical measurement.
+          an estimated body-fat percentage and body measurements (such as waist, hips and chest),
+          which we save to your account. With the same request the model also reads how you look, so
+          the app can shape and color your 3D body after you: the size and definition of each muscle
+          group, your hair type and color, and your skin tone. That reading is sent back to your
+          phone and kept only there; our server does not store it. We save the estimate and
+          measurements, not the photos: our server passes the photos on and does not keep them.
+          Anthropic deletes them within 30 days, or keeps them for up to 2 years if its automated
+          safety systems flag the request for possible misuse. You can ask for one estimate a week,
+          plus one retry. If you also have DEXA scans, our server lines your photo estimates up with
+          a scan taken within 7 days of them and adjusts later estimates by that gap, labeled
+          &ldquo;calibrated to your DEXA&rdquo;; this is plain arithmetic on our server, and the AI
+          model never sees your DEXA results. Estimates are approximate and are not a medical
+          measurement.
         </li>
         <li>
           <strong>Provider connection status</strong>. When you connect a DEXA provider such as
@@ -108,7 +113,9 @@ export default function PrivacyPage() {
       </p>
       <p>
         We do not collect biometric identifiers such as face geometry, and we do not use your photos
-        to identify you.
+        to identify you. The muscle, hair and skin-tone reading described above is used only to draw
+        your 3D body, stays on your phone, and is never used to recognize you or to infer anything
+        else about you.
       </p>
 
       <h2>3. How we use your data</h2>
@@ -195,8 +202,9 @@ export default function PrivacyPage() {
 
       <h2>9. Children</h2>
       <p>
-        The Services are not intended for anyone under 18, and we do not knowingly collect data from
-        children. If you believe a child has given us data, contact us and we will delete it.
+        The Services are only for adults: you must be 18 or older to create an account or use the
+        app, and we do not knowingly collect data from anyone under 18. If you believe a child has
+        given us data, contact us and we will delete it.
       </p>
 
       <h2>10. Where data is processed</h2>
